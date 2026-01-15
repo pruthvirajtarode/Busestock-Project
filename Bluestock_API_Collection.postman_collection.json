@@ -1,0 +1,401 @@
+{
+    "info": {
+        "name": "Bluestock Company Registration API",
+        "description": "Complete API collection for Bluestock Company Registration & Verification Module",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000/api",
+            "type": "string"
+        },
+        {
+            "key": "jwt_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "test_email",
+            "value": "test@example.com",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Register User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.environment.set(\"user_id\", jsonData.data.user.id);",
+                                    "    pm.environment.set(\"test_email\", jsonData.data.user.email);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Password123!\",\n  \"full_name\": \"Test User\",\n  \"gender\": \"m\",\n  \"mobile_no\": \"+919876543210\",\n  \"signup_type\": \"e\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Register a new company user"
+                    }
+                },
+                {
+                    "name": "Login User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.environment.set(\"jwt_token\", jsonData.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Password123!\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login with email and password"
+                    }
+                },
+                {
+                    "name": "Get Current User",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "Get currently authenticated user details"
+                    }
+                },
+                {
+                    "name": "Verify Email",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/auth/verify-email?token={{test_email}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-email"
+                            ],
+                            "query": [
+                                {
+                                    "key": "token",
+                                    "value": "{{test_email}}"
+                                }
+                            ]
+                        },
+                        "description": "Verify user's email address"
+                    }
+                },
+                {
+                    "name": "Send Mobile OTP",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile_no\": \"+919876543210\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/send-mobile-otp",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "send-mobile-otp"
+                            ]
+                        },
+                        "description": "Send OTP to mobile number"
+                    }
+                },
+                {
+                    "name": "Verify Mobile OTP",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile_no\": \"+919876543210\",\n  \"otp\": \"123456\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/verify-mobile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-mobile"
+                            ]
+                        },
+                        "description": "Verify mobile number with OTP"
+                    }
+                },
+                {
+                    "name": "Resend Email Verification",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{test_email}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/resend-email-verification",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "resend-email-verification"
+                            ]
+                        },
+                        "description": "Resend email verification link"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Company Profile",
+            "item": [
+                {
+                    "name": "Register Company",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"company_name\": \"TechVentures Solutions\",\n  \"address\": \"Tech Park Building, 4th Floor, Sector 21\",\n  \"city\": \"Pune\",\n  \"state\": \"Maharashtra\",\n  \"country\": \"India\",\n  \"postal_code\": \"411001\",\n  \"website\": \"https://www.techventures-solutions.com\",\n  \"industry\": \"Finance\",\n  \"founded_date\": \"2020-01-15\",\n  \"description\": \"TechVentures Solutions is a leading fintech company dedicated to revolutionizing financial technology through innovative solutions.\",\n  \"social_links\": {\n    \"linkedin\": \"https://linkedin.com/company/techventures\",\n    \"facebook\": \"https://facebook.com/techventures\",\n    \"twitter\": \"https://twitter.com/techventures\",\n    \"instagram\": \"https://instagram.com/techventures\",\n    \"youtube\": \"https://youtube.com/@techventures\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/company/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "company",
+                                "register"
+                            ]
+                        },
+                        "description": "Create company profile"
+                    }
+                },
+                {
+                    "name": "Get Company Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/company/profile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "company",
+                                "profile"
+                            ]
+                        },
+                        "description": "Fetch company profile details"
+                    }
+                },
+                {
+                    "name": "Update Company Profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"company_name\": \"Updated Company Name\",\n  \"description\": \"Updated company description with more details about our services.\",\n  \"website\": \"https://www.updated-company.com\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/company/profile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "company",
+                                "profile"
+                            ]
+                        },
+                        "description": "Update company profile details"
+                    }
+                },
+                {
+                    "name": "Upload Company Logo",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "logo",
+                                    "type": "file",
+                                    "src": "/path/to/logo.png"
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/company/upload-logo",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "company",
+                                "upload-logo"
+                            ]
+                        },
+                        "description": "Upload company logo to Cloudinary"
+                    }
+                },
+                {
+                    "name": "Upload Company Banner",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "banner",
+                                    "type": "file",
+                                    "src": "/path/to/banner.png"
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/company/upload-banner",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "company",
+                                "upload-banner"
+                            ]
+                        },
+                        "description": "Upload company banner to Cloudinary"
+                    }
+                }
+            ]
+        }
+    ]
+}
